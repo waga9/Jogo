@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empreendedor Rural!</title>
+    <style>
+        /* Estilos globais para a página */
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #87CEEB, #A0E08A); /* Gradiente de céu e grama */
+            margin: 0;
+            overflow: hidden;
+            color: #4CAF50; /* Cor principal verde para o tema */
+            text-align: center;
+            user-select: none; /* Impede seleção de texto */
+        }
+
+        /* Título do jogo */
+        h1 {
+            color: #FF6F00;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            font-size: 2.2em;
+        }
+
+        /* Contêiner principal do jogo */
+        #game-container {
+            width: 95%;
+            max-width: 600px;
+            height: 85vh;
+            background-color: #f7f7f7;
+            border-radius: 25px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Painel de informações superiores */
+        #info-panel {
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background-color: #FFC107; /* Amarelo ouro */
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #A0522D; /* Marrom */
+        }
+
+        /* Barra de progresso geral */
+        #progress-bar-container {
+            width: 90%;
+            height: 30px;
+            background-color: #ddd;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: #4CAF50;
+            border-radius: 15px;
+            transition: width 0.7s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Área central do jogo (onde a cenoura aparece) */
+        #main-game-area {
+            flex-grow: 1;
+            width: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #D2B48C; /* Cor de terra */
+            border-radius: 15px;
+            border: 5px solid #8B4513; /* Borda de madeira */
+        }
+
+        /* Elemento clicável (a cenoura) */
+        #carrot {
+            font-size: 8em; /* Cenoura grande e visível */
+            cursor: pointer;
+            transition: transform 0.1s ease-in-out;
+            animation: pulse 1.5s infinite ease-in-out; /* Animação de pulsação */
+            transform-origin: bottom; /* Ponto de origem da animação */
+        }
+
+        #carrot:active {
+            transform: scale(0.95); /* Efeito de pressionar */
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Popup de dinheiro ao colher */
+        .money-popup {
+            position: absolute;
+            font-size: 2em;
+            font-weight: bold;
+            color: #32CD32;
+            opacity: 1;
+            animation: fadeOutUp 1s forwards;
+            pointer-events: none;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        @keyframes fadeOutUp {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(-80px); opacity: 0; }
+        }
+
+        /* Painel de controle inferior (botões de upgrade) */
+        #control-panel {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .game-button {
+            padding: 15px 30px;
+            background-color: #20B2AA;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25);
+            font-weight: bold;
+            border: 2px solid #1A8077;
+        }
+        .game-button:hover { background-color: #1A8077; transform: translateY(-3px); }
+        .game-button:active { transform: scale(0.98); }
+        .game-button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            box-shadow: none;
+            border-color: #aaa;
+        }
+
+        /* Responsividade para telas menores */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8em; }
+            #game-container { height: 90vh; padding: 15px; }
+            .info-box { font-size: 1em; padding: 8px 15px; }
+            #progress-bar-container { height: 25px; }
+            .game-button { padding: 12px 25px; font-size: 0.9em; }
+            #carrot { font-size: 6em; }
+            .money-popup { font-size: 1.5em; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Fazendeiro Empreendedor!</h1>
+
+    <div id="game-container">
+        <!-- Painel de informações superiores -->
+        <div id="info-panel">
+            <div class="info-box">Dinheiro: <span id="money-display">$0</span></div>
+            <div class="info-box">Colheitas: <span id="harvest-count-display">0</span></div>
+        </div>
+
+        <!-- Barra de progresso geral do negócio -->
+        <div id="progress-bar-container">
+            <div id="progress-bar">0%</div>
+        </div>
+
+        <!-- Área principal do jogo, onde o jogador clica para colher -->
+        <div id="main-game-area">
+            <!-- A cenoura é o elemento principal, clicável -->
+            <div id="carrot">🥕</div>
+        </div>
+
+        <!-- Painel de controle com botões de upgrade -->
+        <div id="control-panel">
+            <button id="upgrade-tool-btn" class="game-button">Ferramenta Melhor ($50)</button>
+            <button id="hire-helper-btn" class="game-button">Contratar Ajudante ($200)</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Variáveis Globais do Jogo ---
+        let money = 0;
+        let harvestCount = 0;
+        let harvestValue = 1; // Valor inicial de cada colheita
+        let currentBusinessProgress = 0;
+        let nextBusinessGoal = 100; // Pontos de progresso para o primeiro objetivo
+
+        // --- Variáveis de Upgrade ---
+        let toolLevel = 1;
+        const upgradeToolCost = 50;
+        let helperHired = false;
+        const hireHelperCost = 200;
+        let helperIntervalId = null;
+
+        // --- Referências aos Elementos HTML (DOM) ---
+        const moneyDisplay = document.getElementById('money-display');
+        const harvestCountDisplay = document.getElementById('harvest-count-display');
+        const progressBar = document.getElementById('progress-bar');
+        const mainGameArea = document.getElementById('main-game-area');
+        const carrotElement = document.getElementById('carrot');
+
+        const upgradeToolBtn = document.getElementById('upgrade-tool-btn');
+        const hireHelperBtn = document.getElementById('hire-helper-btn');
+
+        // --- Funções Principais do Jogo ---
+
+        /**
+         * Atualiza todos os displays na interface do usuário e o estado dos botões.
+         */
+        function updateUI() {
+            moneyDisplay.textContent = `$${money}`;
+            harvestCountDisplay.textContent = harvestCount;
+
+            const progressPercentage = Math.min((currentBusinessProgress / nextBusinessGoal) * 100, 100);
+            progressBar.style.width = `${progressPercentage}%`;
+            progressBar.textContent = `${Math.round(progressPercentage)}%`;
+
+            // Habilita/desabilita botões
+            upgradeToolBtn.textContent = `Ferramenta Melhor ($${upgradeToolCost * toolLevel})`;
+            upgradeToolBtn.disabled = money < upgradeToolCost * toolLevel;
+
+            hireHelperBtn.textContent = `Contratar Ajudante ($${hireHelperCost})`;
+            hireHelperBtn.disabled = money < hireHelperCost || helperHired;
+        }
+
+        /**
+         * Lida com a ação de colher quando a cenoura é clicada.
+         */
+        function harvest() {
+            money += harvestValue;
+            harvestCount++;
+            currentBusinessProgress += harvestValue;
+
+            // Mostra o popup de dinheiro
+            const clickRect = carrotElement.getBoundingClientRect();
+            showMoneyPopup(harvestValue, clickRect.left + clickRect.width / 2, clickRect.top);
+
+            updateUI();
+            checkBusinessGoal();
+        }
+
+        /**
+         * Exibe um popup de dinheiro voando para cima.
+         */
+        function showMoneyPopup(amount, x, y) {
+            const popup = document.createElement('div');
+            popup.classList.add('money-popup');
+            popup.textContent = `+$${amount}`;
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+            document.body.appendChild(popup); // Anexado ao body para não ser cortado
+
+            setTimeout(() => {
+                popup.remove();
+            }, 1000);
+        }
+
+        // --- Funções de Upgrade ---
+
+        /**
+         * Melhora a ferramenta de colheita.
+         */
+        function upgradeTool() {
+            const cost = upgradeToolCost * toolLevel;
+            if (money >= cost) {
+                money -= cost;
+                toolLevel++;
+                harvestValue = toolLevel; // O valor da colheita aumenta com o nível da ferramenta
+                alert(`Sua ferramenta é agora nível ${toolLevel}! Colheitas valem $${harvestValue}!`);
+                updateUI();
+            }
+        }
+
+        /**
+         * Contrata um ajudante para colheita automática.
+         */
+        function hireHelper() {
+            if (money >= hireHelperCost && !helperHired) {
+                money -= hireHelperCost;
+                helperHired = true;
+                alert("Ajudante contratado! Colheitas automáticas agora!");
+                startAutoHarvest();
+                updateUI();
+            }
+        }
+
+        /**
+         * Inicia a colheita automática do ajudante.
+         */
+        function startAutoHarvest() {
+            helperIntervalId = setInterval(() => {
+                money += harvestValue;
+                harvestCount++;
+                currentBusinessProgress += harvestValue;
+                updateUI();
+                checkBusinessGoal();
+            }, 1500); // Colhe a cada 1.5 segundos
+        }
+
+        /**
+         * Verifica se o jogador atingiu um objetivo de negócio.
+         */
+        function checkBusinessGoal() {
+            if (currentBusinessProgress >= nextBusinessGoal) {
+                alert(`Parabéns! Você alcançou o objetivo de ${nextBusinessGoal} pontos! Continue expandindo sua fazenda!`);
+                nextBusinessGoal = Math.ceil(nextBusinessGoal * 2.5);
+                currentBusinessProgress = 0;
+                updateUI();
+            }
+        }
+
+        // --- Event Listeners ---
+        carrotElement.addEventListener('click', harvest);
+        upgradeToolBtn.addEventListener('click', upgradeTool);
+        hireHelperBtn.addEventListener('click', hireHelper);
+
+        // --- Inicialização do Jogo ---
+        money = 0; // Começa com 0 para o desafio ser maior
+        updateUI(); // Atualiza a interface inicial
+    </script>
+</body>
+</html>
+
